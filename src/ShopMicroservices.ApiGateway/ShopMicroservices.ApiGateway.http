@@ -1,0 +1,6 @@
+@ShopMicroservices.ApiGateway_HostAddress = http://localhost:5222
+
+GET {{ShopMicroservices.ApiGateway_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

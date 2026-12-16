@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/src/">
+    <File Path="shop.http" />
+    <Project Path="src/ShopMicroservices.ApiGateway/ShopMicroservices.ApiGateway.csproj" />
+    <Project Path="src/ShopMicroservices.AppHost/ShopMicroservices.AppHost.csproj" />
+    <Project Path="src/ShopMicroservices.Basket.Api/ShopMicroservices.Basket.Api.csproj" />
+    <Project Path="src/ShopMicroservices.Catalog.Api/ShopMicroservices.Catalog.Api.csproj" />
+    <Project Path="src/ShopMicroservices.Contracts/ShopMicroservices.Contracts.csproj" />
+    <Project Path="src/ShopMicroservices.Ordering.Api/ShopMicroservices.Ordering.Api.csproj" />
+    <Project Path="src/ShopMicroservices.Payment.Api/ShopMicroservices.Payment.Api.csproj" />
+    <Project Path="src/ShopMicroservices.ServiceDefaults/ShopMicroservices.ServiceDefaults.csproj" />
+  </Folder>
+</Solution>

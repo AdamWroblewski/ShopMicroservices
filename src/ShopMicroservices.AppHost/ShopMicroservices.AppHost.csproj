@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <UserSecretsId>57b40780-7e0f-463c-b6ac-e37838debae2</UserSecretsId>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Aspire.Hosting.AppHost" Version="17.0.0" />
+    <PackageReference Include="Aspire.Hosting.Dotnet" Version="17.0.0" />
+    <PackageReference Include="Aspire.Hosting.PostgreSQL" Version="17.0.0" />
+    <PackageReference Include="Aspire.Hosting.RabbitMQ" Version="17.0.0" />
+    <PackageReference Include="Aspire.Hosting.Redis" Version="17.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\ShopMicroservices.Catalog.Api\ShopMicroservices.Catalog.Api.csproj" />
+    <ProjectReference Include="..\ShopMicroservices.Basket.Api\ShopMicroservices.Basket.Api.csproj" />
+    <ProjectReference Include="..\ShopMicroservices.Ordering.Api\ShopMicroservices.Ordering.Api.csproj" />
+    <ProjectReference Include="..\ShopMicroservices.Payment.Api\ShopMicroservices.Payment.Api.csproj" />
+    <ProjectReference Include="..\ShopMicroservices.ApiGateway\ShopMicroservices.ApiGateway.csproj" />
+  </ItemGroup>
+
+</Project>
