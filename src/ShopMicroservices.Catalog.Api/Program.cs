@@ -1,8 +1,9 @@
 ﻿using MassTransit;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
-using ShopMicroservices.Catalog.Api;
-using ShopMicroservices.Catalog.Api.Saga;
+using ShopMicroservices.Catalog.Api.Domain;
+using ShopMicroservices.Catalog.Api.Messaging.Consumers;
+using ShopMicroservices.Catalog.Api.Persistance;
 using ShopMicroservices.ServiceDefaults;
 
 var builder = WebApplication.CreateBuilder(args);

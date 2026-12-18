@@ -1,9 +1,10 @@
 ﻿using MassTransit;
 using Microsoft.EntityFrameworkCore;
-using ShopMicroservices.Catalog.Api.Saga;
+using ShopMicroservices.Catalog.Api.Domain;
+using ShopMicroservices.Catalog.Api.Persistance;
 using ShopMicroservices.Contracts;
 
-namespace ShopMicroservices.Catalog.Api;
+namespace ShopMicroservices.Catalog.Api.Messaging.Consumers;
 
 public sealed class ReserveStockConsumer(
     CatalogDbContext dbContext,

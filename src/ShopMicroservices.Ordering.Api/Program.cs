@@ -1,7 +1,7 @@
 using MassTransit;
 using Microsoft.EntityFrameworkCore;
 using ShopMicroservices.Ordering.Api;
-using ShopMicroservices.Ordering.Api.Saga;
+using ShopMicroservices.Ordering.Api.Persistence;
 using ShopMicroservices.ServiceDefaults;
 
 var builder = WebApplication.CreateBuilder(args);

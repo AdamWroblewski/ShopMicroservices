@@ -1,13 +1,15 @@
 ﻿using MassTransit;
 using Microsoft.EntityFrameworkCore;
+using ShopMicroservices.Catalog.Api.Domain;
 
-namespace ShopMicroservices.Catalog.Api.Saga;
+namespace ShopMicroservices.Catalog.Api.Persistance;
 
 public sealed class CatalogDbContext(DbContextOptions<CatalogDbContext> options) : DbContext(options)
 {
     public DbSet<Product> Products => Set<Product>();
-
+    public DbSet<StockReservationItem> StockReservationItems => Set<StockReservationItem>();
     public DbSet<StockReservation> StockReservations => Set<StockReservation>();
+
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -28,34 +30,34 @@ public sealed class CatalogDbContext(DbContextOptions<CatalogDbContext> options)
             entity.HasKey(x => x.Id);
             entity.Property(x => x.CheckoutId).IsRequired();
             entity.Property(x => x.CreatedAtUtc).IsRequired();
+            entity.Property(x => x.Status).HasConversion<string>().HasMaxLength(32).IsRequired();
 
             // Domain idempotency: at most one reservation per OrderId
             entity.HasIndex(x => x.CheckoutId).IsUnique();
+
+            entity.HasMany(x => x.Items)
+                .WithOne()
+                .HasForeignKey(x => x.StockReservationId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<StockReservationItem>(entity =>
+        {
+            entity.ToTable("StockReservationItems");
+            entity.HasKey(x => x.Id);
+            entity.Property(x => x.ProductId).IsRequired();
+            entity.Property(x => x.Quantity).IsRequired();
+            entity.HasIndex(x => new { x.StockReservationId, x.ProductId }).IsUnique();
         });
 
         // Adds MassTransit Inbox, Outbox, and OutboxState tables for idempotent consumers and outbox delivery
         modelBuilder.AddInboxStateEntity();
         modelBuilder.AddOutboxMessageEntity();
         modelBuilder.AddOutboxStateEntity();
+
+        // Adds MassTransit Inbox, Outbox, and OutboxState tables for idempotent consumers and outbox delivery
+        modelBuilder.AddInboxStateEntity();
+        modelBuilder.AddOutboxMessageEntity();
+        modelBuilder.AddOutboxStateEntity();
     }
-}
-
-public sealed class Product
-{
-    public Guid Id { get; set; }
-
-    public string Name { get; set; } = string.Empty;
-
-    public decimal Price { get; set; }
-
-    public int StockQuantity { get; set; }
-}
-
-public sealed class StockReservation
-{
-    public Guid Id { get; set; }
-
-    public Guid CheckoutId { get; set; }
-
-    public DateTime CreatedAtUtc { get; set; }
 }

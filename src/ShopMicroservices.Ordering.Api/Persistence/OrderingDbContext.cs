@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using ShopMicroservices.Contracts;
 using System.Text.Json;
 
-namespace ShopMicroservices.Ordering.Api.Saga;
+namespace ShopMicroservices.Ordering.Api.Persistence;
 
 public class OrderingDbContext(DbContextOptions<OrderingDbContext> options) : DbContext(options)
 {

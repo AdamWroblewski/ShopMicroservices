@@ -5,7 +5,8 @@ var postgres = builder.AddPostgres("postgres")
     .WithPgAdmin();
 
 var catalogDb = postgres.AddDatabase("catalogdb");
-var orderingDb = postgres.AddDatabase("orderingdb");
+var orderingDb = postgres.AddDatabase("orderingdb"); 
+var paymentDb = postgres.AddDatabase("paymentdb");
 
 var redis = builder.AddRedis("redis");
 
@@ -31,7 +32,9 @@ var orderingApi = builder.AddDotnetProject("ordering-api", "../ShopMicroservices
     .WaitFor(rabbitMq);
 
 var paymentApi = builder.AddDotnetProject("payment-api", "../ShopMicroservices.Payment.Api/ShopMicroservices.Payment.Api.csproj")
+    .WithReference(paymentDb)
     .WithReference(rabbitMq)
+    .WaitFor(paymentDb)
     .WaitFor(rabbitMq);
 
 builder.AddDotnetProject("apigw", "../ShopMicroservices.ApiGateway/ShopMicroservices.ApiGateway.csproj")
