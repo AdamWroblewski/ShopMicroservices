@@ -50,7 +50,14 @@ public sealed class ReserveStockConsumer(
         {
             Id = Guid.NewGuid(),
             CheckoutId = message.CheckoutId,
-            CreatedAtUtc = DateTime.UtcNow
+            CreatedAtUtc = DateTime.UtcNow,
+            Status = ReservationStatus.Reserved,
+            Items = message.Items.Select(i => new StockReservationItem
+            {
+                Id = Guid.NewGuid(),
+                ProductId = i.ProductId,
+                Quantity = i.Quantity
+            }).ToList()
         });
 
         await dbContext.SaveChangesAsync(context.CancellationToken);

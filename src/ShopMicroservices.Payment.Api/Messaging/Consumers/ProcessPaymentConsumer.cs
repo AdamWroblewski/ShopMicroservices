@@ -1,24 +1,23 @@
 ﻿using MassTransit;
 using Microsoft.EntityFrameworkCore;
+using ShopMicroservices.Contracts;
 using ShopMicroservices.Payment.Api.Domain;
 using ShopMicroservices.Payment.Api.Persistence;
-using ShopMicroservices.Contracts;
 
 namespace ShopMicroservices.Payment.Api.Messaging.Consumers;
 
-// Dopasuj nazwy typów komend/zdarzeń do swoich klas w projekcie Contracts.
-public sealed class ProcessPaymentConsumer(PaymentDbContext dbContext) : IConsumer<ProcessPaymentCommand>
+public sealed class ProcessPaymentConsumer(PaymentDbContext dbContext) : IConsumer<ProcessPayment>
 {
-    private const decimal MaxAutoApprovedAmount = 10_000m;
+    private const decimal MaxAutoApprovedAmount = 2_000m;
 
-    public async Task Consume(ConsumeContext<ProcessPaymentCommand> context)
+    public async Task Consume(ConsumeContext<ProcessPayment> context)
     {
         var msg = context.Message;
         var ct = context.CancellationToken;
 
         var existing = await dbContext.PaymentTransactions
             .AsNoTracking()
-            .FirstOrDefaultAsync(t => t.OrderId == msg.OrderId, ct);
+            .FirstOrDefaultAsync(t => t.OrderId == msg.CheckoutId, ct);
 
         if (existing is not null)
         {
@@ -32,10 +31,10 @@ public sealed class ProcessPaymentConsumer(PaymentDbContext dbContext) : IConsum
         var transaction = new PaymentTransaction
         {
             Id = NewId.NextGuid(),
-            OrderId = msg.OrderId,
+            OrderId = msg.CheckoutId,
             Amount = msg.Amount,
             Status = succeeded ? PaymentStatus.Succeeded : PaymentStatus.Failed,
-            FailureReason = succeeded ? null : "Amount exceeds limit",
+            FailureReason = succeeded ? null : $"Amount {msg.Amount} exceeds limit {MaxAutoApprovedAmount}.",
             CreatedAt = now,
             ProcessedAt = now
         };
@@ -52,7 +51,7 @@ public sealed class ProcessPaymentConsumer(PaymentDbContext dbContext) : IConsum
 
             var current = await dbContext.PaymentTransactions
                 .AsNoTracking()
-                .FirstAsync(t => t.OrderId == msg.OrderId, ct);
+                .FirstAsync(t => t.OrderId == msg.CheckoutId, ct);
 
             await PublishOutcomeAsync(context, current);
             return;
@@ -61,12 +60,8 @@ public sealed class ProcessPaymentConsumer(PaymentDbContext dbContext) : IConsum
         await PublishOutcomeAsync(context, transaction);
     }
 
-    private static Task PublishOutcomeAsync(ConsumeContext<ProcessPaymentCommand> context, PaymentTransaction transaction)
-    {
-        var orderId = transaction.OrderId;
-
-        return transaction.Status == PaymentStatus.Succeeded
-            ? context.Publish(new PaymentSucceededEvent(orderId))
-            : context.Publish(new PaymentFailedEvent(orderId, transaction.FailureReason ?? "Payment declined"));
-    }
+    private static Task PublishOutcomeAsync(ConsumeContext<ProcessPayment> context, PaymentTransaction transaction) =>
+        transaction.Status == PaymentStatus.Succeeded
+            ? context.Publish(new PaymentSucceeded(transaction.OrderId, transaction.Id))
+            : context.Publish(new PaymentFailed(transaction.OrderId, transaction.FailureReason ?? "Payment declined"));
 }
